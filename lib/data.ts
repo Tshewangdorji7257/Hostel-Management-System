@@ -43,17 +43,18 @@ function generateRooms(buildingId: string, roomCount: number): Room[] {
 }
 
 function generateBuildings(): Building[] {
+  // Updated building names as requested.
   const buildingNames = [
-    "Aurora Hall",
-    "Sunrise Residence",
-    "Maple Lodge",
-    "Cedar Heights",
-    "Oakwood Manor",
-    "Pine Valley",
-    "Birch Tower",
-    "Willow Gardens",
-    "Elm Court",
-    "Aspen Heights",
+    "RK A",
+    "RK B",
+    "H A",
+    "H B",
+    "H C",
+    "H D",
+    "H E",
+    "H F",
+    "NK",
+    "Lhawang",
   ]
 
   const buildingDescriptions = [

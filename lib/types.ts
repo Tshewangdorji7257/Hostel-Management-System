@@ -15,6 +15,7 @@ export interface Room {
   beds: Bed[]
   amenities: string[]
   type: "single" | "double" | "triple" | "quad"
+  price?: number
 }
 
 export interface Building {

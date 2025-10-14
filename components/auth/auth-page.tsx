@@ -10,6 +10,7 @@ import { Label } from "@/components/ui/label"
 import { useAuth } from "@/hooks/use-auth"
 import { Building2, Mail, Lock, User, Eye, EyeOff, Sparkles, Loader2 } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
+import { useRouter } from "next/navigation"
 
 export default function AuthPage() {
   const [isLogin, setIsLogin] = useState(true)
@@ -22,6 +23,7 @@ export default function AuthPage() {
   })
   const { login, signup } = useAuth()
   const { toast } = useToast()
+  const router = useRouter()
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -40,7 +42,10 @@ export default function AuthPage() {
           title: isLogin ? "Welcome back!" : "Account created!",
           description: isLogin ? "You have successfully signed in." : "Your account has been created successfully.",
         })
-        // The auth state will update automatically and redirect will happen in the main page
+        // Redirect to dashboard after a short delay so the toast is visible
+        setTimeout(() => {
+          router.push('/')
+        }, 600)
       } else {
         toast({
           title: "Authentication failed",
@@ -275,6 +280,11 @@ export default function AuthPage() {
                 >
                   {isLogin ? "Don't have an account? Sign up" : "Already have an account? Sign in"}
                 </Button>
+                <div className="mt-4">
+                  <Button variant="link" onClick={() => router.push('/admin')} className="text-xs text-muted-foreground">
+                    Admin portal
+                  </Button>
+                </div>
               </div>
             </CardContent>
           </Card>

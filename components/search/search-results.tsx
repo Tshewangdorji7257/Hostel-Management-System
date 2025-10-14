@@ -49,44 +49,12 @@ export function SearchResults({ buildings, searchQuery, onViewDetails }: SearchR
   }
 
   return (
-    <div className="space-y-8">
-      {/* Results header with enhanced styling */}
-      <div className="flex items-center justify-between bg-white/40 backdrop-blur-sm rounded-2xl p-6 border border-slate-200/50">
-        <div className="flex items-center space-x-4">
-          <div className="p-2 rounded-xl bg-gradient-to-br from-green-100 to-emerald-100">
-            <Building2 className="h-5 w-5 text-green-600" />
-          </div>
-          <div>
-            <p className="text-lg font-medium text-slate-800">
-              {buildings.length} building{buildings.length !== 1 ? "s" : ""} found
-            </p>
-            <p className="text-sm text-slate-500">
-              {searchQuery && `Results for "${searchQuery}" • `}
-              {buildings.reduce((sum, b) => sum + b.availableBeds, 0)} beds available
-            </p>
-          </div>
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
+      {buildings.map((building, index) => (
+        <div key={building.id} className="animate-fade-in" style={{ animationDelay: `${index * 90}ms` }}>
+          <BuildingCard building={building} onViewDetails={onViewDetails} />
         </div>
-
-        <div className="hidden md:flex items-center space-x-3">
-          <div className="flex items-center space-x-2 bg-white/60 rounded-lg px-3 py-2 text-sm text-slate-600">
-            <div className="w-2 h-2 bg-green-500 rounded-full"></div>
-            <span>Available</span>
-          </div>
-          <div className="flex items-center space-x-2 bg-white/60 rounded-lg px-3 py-2 text-sm text-slate-600">
-            <div className="w-2 h-2 bg-amber-500 rounded-full"></div>
-            <span>Limited</span>
-          </div>
-        </div>
-      </div>
-
-      {/* Enhanced grid layout */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-        {buildings.map((building, index) => (
-          <div key={building.id} className="animate-fade-in" style={{ animationDelay: `${index * 100}ms` }}>
-            <BuildingCard building={building} onViewDetails={onViewDetails} />
-          </div>
-        ))}
-      </div>
+      ))}
     </div>
   )
 }
