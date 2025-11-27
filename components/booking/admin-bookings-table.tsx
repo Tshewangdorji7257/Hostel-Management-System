@@ -1,10 +1,11 @@
 "use client"
 
-import { useState, useMemo } from "react"
+import { useState, useEffect, useMemo } from "react"
 import { Button } from "@/components/ui/button"
 import { hostelDataService } from "@/lib/data"
 import { cn } from "@/lib/utils"
-import { ArrowDownToLine, Download, Clock, Hash } from "lucide-react"
+import { ArrowDownToLine, Download, Clock, Hash, Loader2 } from "lucide-react"
+import type { Booking } from "@/lib/types"
 
 function formatBookingId(raw: string) {
   // Expect pattern like booking-<timestamp>-<random>
@@ -45,7 +46,22 @@ function cleanStudent(name: string) {
 }
 
 export function AdminBookingsTable() {
-  const [bookings] = useState(() => hostelDataService.getBookings())
+  const [bookings, setBookings] = useState<Booking[]>([])
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    async function loadBookings() {
+      try {
+        const data = await hostelDataService.getBookings()
+        setBookings(data)
+      } catch (error) {
+        console.error('Error loading bookings:', error)
+      } finally {
+        setLoading(false)
+      }
+    }
+    loadBookings()
+  }, [])
 
   const enhanced = useMemo(() => bookings.map(b => ({
     ...b,
@@ -81,7 +97,12 @@ export function AdminBookingsTable() {
         </div>
       </div>
 
-      {enhanced.length === 0 ? (
+      {loading ? (
+        <div className="flex items-center justify-center py-12 text-muted-foreground">
+          <Loader2 className="h-6 w-6 animate-spin mr-2" />
+          Loading bookings...
+        </div>
+      ) : enhanced.length === 0 ? (
         <div className="text-muted-foreground">No bookings yet.</div>
       ) : (
         <div className="overflow-x-auto rounded-xl border border-slate-200/60 shadow-sm bg-white/70 backdrop-blur">

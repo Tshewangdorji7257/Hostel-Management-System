@@ -32,7 +32,7 @@ export function BookingCard({ booking }: BookingCardProps) {
   const handleCancelBooking = async () => {
     setLoading(true)
     try {
-      const result = cancelBooking(booking.id)
+      const result = await cancelBooking(booking.id)
       if (result.success) {
         toast({
           title: "Booking Cancelled",

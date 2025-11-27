@@ -1,5 +1,6 @@
 "use client"
 
+import { useCallback } from "react"
 import { QuickStats } from "./quick-stats"
 import { QuickBookWidget } from "@/components/booking/quick-book-widget"
 import { FilterDialog } from "@/components/search/filter-dialog"
@@ -27,9 +28,9 @@ export function DashboardContent() {
     clearAllFilters,
   } = useSearchFilters(data.buildings)
 
-  const handleViewDetails = (buildingId: string) => {
+  const handleViewDetails = useCallback((buildingId: string) => {
     router.push(`/building/${buildingId}`)
-  }
+  }, [router])
 
   if (loading) {
     return (

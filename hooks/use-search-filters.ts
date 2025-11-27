@@ -3,9 +3,11 @@
 import { useState, useMemo } from "react"
 import type { Building } from "@/lib/types"
 import type { FilterOptions } from "@/components/search/filter-dialog"
+import { useDebounce } from "./use-debounce"
 
 export function useSearchFilters(buildings: Building[]) {
   const [searchQuery, setSearchQuery] = useState("")
+  const debouncedSearchQuery = useDebounce(searchQuery, 300)
   const [filters, setFilters] = useState<FilterOptions>({
     roomTypes: [],
     amenities: [],
@@ -16,22 +18,24 @@ export function useSearchFilters(buildings: Building[]) {
   // Get all available amenities from buildings
   const availableAmenities = useMemo(() => {
     const amenitySet = new Set<string>()
-    buildings.forEach((building) => {
-      building.amenities.forEach((amenity) => amenitySet.add(amenity))
-      building.rooms.forEach((room) => {
-        room.amenities.forEach((amenity) => amenitySet.add(amenity))
+    if (Array.isArray(buildings)) {
+      buildings.forEach((building) => {
+        building.amenities?.forEach((amenity) => amenitySet.add(amenity))
+        building.rooms?.forEach((room) => {
+          room.amenities?.forEach((amenity) => amenitySet.add(amenity))
+        })
       })
-    })
+    }
     return Array.from(amenitySet).sort()
   }, [buildings])
 
   // Filter and sort buildings based on search query and filters
   const filteredBuildings = useMemo(() => {
-    let filtered = buildings
+    let filtered = Array.isArray(buildings) ? buildings : []
 
-    // Text search
-    if (searchQuery.trim()) {
-      const query = searchQuery.toLowerCase()
+    // Text search with debounced query
+    if (debouncedSearchQuery.trim()) {
+      const query = debouncedSearchQuery.toLowerCase()
       filtered = filtered.filter(
         (building) =>
           building.name.toLowerCase().includes(query) ||
@@ -81,7 +85,7 @@ export function useSearchFilters(buildings: Building[]) {
     }
 
     return filtered
-  }, [buildings, searchQuery, filters])
+  }, [buildings, debouncedSearchQuery, filters])
 
   const removeFilter = (filterType: string, value?: string) => {
     switch (filterType) {

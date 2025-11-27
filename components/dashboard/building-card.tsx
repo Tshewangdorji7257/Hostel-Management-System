@@ -1,5 +1,6 @@
 "use client"
 
+import { memo, useMemo, useCallback } from "react"
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -12,10 +13,17 @@ interface BuildingCardProps {
   onViewDetails: (buildingId: string) => void
 }
 
-export function BuildingCard(props: Readonly<BuildingCardProps>) {
+export const BuildingCard = memo(function BuildingCard(props: Readonly<BuildingCardProps>) {
   const { building, onViewDetails } = props
 
-  const occupancyRate = Math.round(((building.totalBeds - building.availableBeds) / building.totalBeds) * 100)
+  const occupancyRate = useMemo(() => 
+    Math.round(((building.totalBeds - building.availableBeds) / building.totalBeds) * 100),
+    [building.totalBeds, building.availableBeds]
+  )
+
+  const handleClick = useCallback(() => {
+    onViewDetails(building.id)
+  }, [onViewDetails, building.id])
 
   const getOccupancyColor = (rate: number) => {
     if (rate < 50) return "text-emerald-700 bg-emerald-50 border-emerald-200"
@@ -89,7 +97,7 @@ export function BuildingCard(props: Readonly<BuildingCardProps>) {
         </div>
         <div className="mt-auto">
           <Button
-            onClick={() => onViewDetails(building.id)}
+            onClick={handleClick}
             className="w-full h-12 bg-gradient-to-r from-rose-500 to-pink-500 hover:from-rose-600 hover:to-pink-600 text-white font-medium rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-[1.02]"
             disabled={building.availableBeds === 0}
           >
@@ -109,4 +117,4 @@ export function BuildingCard(props: Readonly<BuildingCardProps>) {
       </CardContent>
     </Card>
   )
-}
+})

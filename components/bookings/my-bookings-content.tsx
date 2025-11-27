@@ -8,37 +8,20 @@ import { BookingStats } from "./booking-stats"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Calendar, Home, Download } from "lucide-react"
+import { Calendar, Home } from "lucide-react"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useRouter } from "next/navigation"
 
 export function MyBookingsContent() {
-  const { getUserBookings, getActiveUserBooking, loading } = useHostelData()
+  const { data, loading } = useHostelData()
   const { user } = useAuth()
   const router = useRouter()
   const [activeTab, setActiveTab] = useState("active")
 
-  const allBookings = getUserBookings()
+  const allBookings = data.bookings.filter((booking) => booking.userId === user?.id)
   const activeBookings = allBookings.filter((booking) => booking.status === "active")
   const cancelledBookings = allBookings.filter((booking) => booking.status === "cancelled")
-  const activeBooking = getActiveUserBooking()
-
-  const exportBookings = () => {
-    const csvContent = [
-      ["Building", "Room", "Bed", "Booking Date", "Status"].join(","),
-      ...allBookings.map((booking) =>
-        [booking.buildingName, booking.roomNumber, booking.bedNumber, booking.bookingDate, booking.status].join(","),
-      ),
-    ].join("\n")
-
-    const blob = new Blob([csvContent], { type: "text/csv" })
-    const url = window.URL.createObjectURL(blob)
-    const a = document.createElement("a")
-    a.href = url
-    a.download = `hostel-bookings-${user?.name || "user"}.csv`
-    a.click()
-    window.URL.revokeObjectURL(url)
-  }
+  const activeBooking = allBookings.find((booking) => booking.status === "active") || null
 
   if (loading) {
     return (
@@ -64,12 +47,6 @@ export function MyBookingsContent() {
           <Home className="h-4 w-4" />
           <span>Browse Buildings</span>
         </Button>
-        {allBookings.length > 0 && (
-          <Button onClick={exportBookings} variant="outline" className="flex items-center space-x-2 bg-transparent">
-            <Download className="h-4 w-4" />
-            <span>Export CSV</span>
-          </Button>
-        )}
       </div>
 
       {/* Bookings List */}

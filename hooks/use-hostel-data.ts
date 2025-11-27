@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, useCallback } from "react"
 import type { HostelData, Booking } from "@/lib/types"
 import { hostelDataService } from "@/lib/data"
 import { useAuth } from "./use-auth"
@@ -8,19 +8,36 @@ import { useAuth } from "./use-auth"
 export function useHostelData() {
   const [data, setData] = useState<HostelData>({ buildings: [], bookings: [] })
   const [loading, setLoading] = useState(true)
-  const { user } = useAuth()
+  const { user, isAuthenticated } = useAuth()
 
-  const refreshData = () => {
-    const hostelData = hostelDataService.getData()
-    setData(hostelData)
-  }
-
-  useEffect(() => {
-    refreshData()
-    setLoading(false)
+  const refreshData = useCallback(async () => {
+    try {
+      console.log('🔄 Refreshing hostel data...')
+      const hostelData = await hostelDataService.getData()
+      console.log('✅ Hostel data loaded:', {
+        buildingsCount: hostelData.buildings.length,
+        bookingsCount: hostelData.bookings.length
+      })
+      setData(hostelData)
+    } catch (error) {
+      console.error('❌ Error loading hostel data:', error)
+    }
   }, [])
 
-  const bookBed = (buildingId: string, roomId: string, bedId: string): { success: boolean; error?: string } => {
+  useEffect(() => {
+    if (!isAuthenticated) {
+      setLoading(false)
+      return
+    }
+    
+    console.log('🚀 useHostelData initialized, fetching data...')
+    refreshData().finally(() => {
+      setLoading(false)
+      console.log('✅ Loading complete')
+    })
+  }, [isAuthenticated, refreshData])
+
+  const bookBed = useCallback(async (buildingId: string, roomId: string, bedId: string): Promise<{ success: boolean; error?: string; booking?: Booking }> => {
     if (!user) {
       return { success: false, error: "User not authenticated" }
     }
@@ -45,32 +62,25 @@ export function useHostelData() {
       return { success: false, error: "Bed is already occupied" }
     }
 
-    // Create new booking
-    const newBooking: Booking = {
-      id: `booking-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
-      userId: user.id,
-      userName: user.name,
+    // Call backend to create booking
+    const result = await hostelDataService.createBooking({
       buildingId,
       buildingName: building.name,
       roomId,
       roomNumber: room.number,
       bedId,
       bedNumber: bed.number,
-      bookingDate: new Date().toISOString(),
-      status: "active",
+    })
+
+    if (result.success) {
+      // Refresh data to update occupancy
+      await refreshData()
     }
 
-    // Update bookings
-    const updatedBookings = [...data.bookings, newBooking]
-    hostelDataService.saveBookings(updatedBookings)
+    return result
+  }, [user, data.bookings, data.buildings, refreshData])
 
-    // Refresh data to update occupancy
-    refreshData()
-
-    return { success: true }
-  }
-
-  const cancelBooking = (bookingId: string): { success: boolean; error?: string } => {
+  const cancelBooking = useCallback(async (bookingId: string): Promise<{ success: boolean; error?: string }> => {
     const booking = data.bookings.find((b) => b.id === bookingId)
 
     if (!booking) {
@@ -81,26 +91,31 @@ export function useHostelData() {
       return { success: false, error: "You can only cancel your own bookings" }
     }
 
-    // Update booking status
-    const updatedBookings = data.bookings.map((b) => (b.id === bookingId ? { ...b, status: "cancelled" as const } : b))
+    // Call backend to cancel booking
+    const result = await hostelDataService.cancelBooking(bookingId)
 
-    hostelDataService.saveBookings(updatedBookings)
+    if (result.success) {
+      // Refresh data to update occupancy
+      await refreshData()
+    }
 
-    // Refresh data to update occupancy
-    refreshData()
+    return result
+  }, [user?.id, data.bookings, refreshData])
 
-    return { success: true }
-  }
-
-  const getUserBookings = (): Booking[] => {
+  const getUserBookings = useCallback(async (): Promise<Booking[]> => {
     if (!user) return []
-    return data.bookings.filter((booking) => booking.userId === user.id)
-  }
+    try {
+      return await hostelDataService.getBookings(user.id)
+    } catch (error) {
+      console.error('Error fetching user bookings:', error)
+      return data.bookings.filter((booking) => booking.userId === user.id)
+    }
+  }, [user, data.bookings])
 
-  const getActiveUserBooking = (): Booking | null => {
+  const getActiveUserBooking = useCallback((): Booking | null => {
     if (!user) return null
     return data.bookings.find((booking) => booking.userId === user.id && booking.status === "active") || null
-  }
+  }, [user, data.bookings])
 
   return {
     data,

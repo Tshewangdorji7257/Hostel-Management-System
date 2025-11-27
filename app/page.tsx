@@ -1,10 +1,10 @@
 "use client"
 
 import { useAuth } from "@/hooks/use-auth"
-import AuthPage from "@/components/auth/auth-page"
 import { Header } from "@/components/layout/header"
 import { DashboardContent } from "@/components/dashboard/dashboard-content"
 import { Loader2, Sparkles } from "lucide-react"
+import AuthPage from "@/components/auth/auth-page"
 
 export default function HomePage() {
   const { isAuthenticated, loading } = useAuth()
@@ -33,8 +33,8 @@ export default function HomePage() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-rose-50/20 to-pink-50/10">
       <Header />
-      <main className="container mx-auto px-4 py-12">
-        <div className="mb-16 text-center animate-fade-in">
+      <main className="container mx-auto px-4 py-8">
+        <div className="mb-12 text-center animate-fade-in">
           <h1 className="text-5xl font-serif font-light text-slate-800 mb-6 text-balance tracking-tight">
             Welcome to <span className="text-rose-600">Campus Hostel</span>
           </h1>

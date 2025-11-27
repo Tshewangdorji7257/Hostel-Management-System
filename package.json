@@ -6,7 +6,10 @@
     "build": "next build",
     "dev": "next dev",
     "lint": "next lint",
-    "start": "next start"
+    "start": "next start",
+    "test:backend": "powershell -ExecutionPolicy Bypass -Command \"Invoke-RestMethod -Uri http://localhost:8000/health\"",
+    "test:buildings": "powershell -ExecutionPolicy Bypass -Command \"Invoke-RestMethod -Uri http://localhost:8000/api/buildings\"",
+    "check:backend": "powershell -ExecutionPolicy Bypass -File ./test-backend.ps1"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.10.0",

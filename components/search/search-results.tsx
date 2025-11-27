@@ -1,5 +1,6 @@
 "use client"
 
+import { memo } from "react"
 import { BuildingCard } from "@/components/dashboard/building-card"
 import type { Building } from "@/lib/types"
 import { Card, CardContent } from "@/components/ui/card"
@@ -11,7 +12,7 @@ interface SearchResultsProps {
   onViewDetails: (buildingId: string) => void
 }
 
-export function SearchResults({ buildings, searchQuery, onViewDetails }: SearchResultsProps) {
+export const SearchResults = memo(function SearchResults({ buildings, searchQuery, onViewDetails }: SearchResultsProps) {
   if (buildings.length === 0) {
     return (
       <Card className="border-0 bg-white/60 backdrop-blur-sm shadow-lg">
@@ -57,4 +58,4 @@ export function SearchResults({ buildings, searchQuery, onViewDetails }: SearchR
       ))}
     </div>
   )
-}
+})

@@ -17,10 +17,31 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    // Initialize auth state from localStorage
-    const state = authService.getAuthState()
-    setAuthState(state)
-    setLoading(false)
+    // Initialize auth state and validate token
+    const initAuth = async () => {
+      const state = authService.getAuthState()
+      
+      // If user appears to be authenticated, validate the token
+      if (state.isAuthenticated && state.token) {
+        const isValid = await authService.validateToken(state.token)
+        
+        if (isValid) {
+          // Token is valid, set auth state
+          setAuthState(state)
+        } else {
+          // Token is invalid, clear auth state
+          authService.logout()
+          setAuthState({ user: null, isAuthenticated: false })
+        }
+      } else {
+        // No stored auth, ensure user sees login page
+        setAuthState({ user: null, isAuthenticated: false })
+      }
+      
+      setLoading(false)
+    }
+
+    initAuth()
   }, [])
 
   const login = async (email: string, password: string) => {

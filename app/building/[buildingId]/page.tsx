@@ -1,7 +1,7 @@
 "use client"
 
 import { useParams, useRouter } from "next/navigation"
-import { useState } from "react"
+import { useState, useMemo, useCallback } from "react"
 import { useHostelData } from "@/hooks/use-hostel-data"
 import { Header } from "@/components/layout/header"
 import { Button } from "@/components/ui/button"
@@ -20,11 +20,13 @@ export default function BuildingPage() {
   const [roomSearch, setRoomSearch] = useState("")
 
   const buildingId = params.buildingId as string
-  const building = data.buildings.find((b) => b.id === buildingId)
+  const building = useMemo(() => data.buildings.find((b) => b.id === buildingId), [data.buildings, buildingId])
 
-  // Filter rooms based on search
-  const filteredRooms =
-    building?.rooms.filter((room) => {
+  // Filter rooms based on search with memoization
+  const filteredRooms = useMemo(() => {
+    if (!building) return []
+    
+    return building.rooms.filter((room) => {
       if (!roomSearch.trim()) return room.availableBeds > 0
       const query = roomSearch.toLowerCase()
       return (
@@ -33,7 +35,16 @@ export default function BuildingPage() {
           room.type.toLowerCase().includes(query) ||
           room.amenities.some((amenity) => amenity.toLowerCase().includes(query)))
       )
-    }) || []
+    })
+  }, [building, roomSearch])
+
+  const handleBack = useCallback(() => {
+    router.push("/")
+  }, [router])
+
+  const handleViewRoom = useCallback((roomId: string) => {
+    router.push(`/building/${buildingId}/room/${roomId}`)
+  }, [router, buildingId])
 
   if (loading) {
     return (
@@ -60,10 +71,10 @@ export default function BuildingPage() {
       <div className="min-h-screen bg-background">
         <Header />
         <main className="container mx-auto px-4 py-8">
-          <div className="text-center py-12">
+            <div className="text-center py-12">
             <h1 className="text-2xl font-bold text-foreground mb-2">Building Not Found</h1>
             <p className="text-muted-foreground mb-4">The building you're looking for doesn't exist.</p>
-            <Button onClick={() => router.push("/")} variant="outline">
+            <Button onClick={handleBack} variant="outline">
               <ArrowLeft className="mr-2 h-4 w-4" />
               Back to Dashboard
             </Button>
@@ -91,7 +102,7 @@ export default function BuildingPage() {
       <Header />
       <main className="container mx-auto px-4 py-8">
         {/* Back Button */}
-        <Button onClick={() => router.push("/")} variant="ghost" className="mb-6">
+        <Button onClick={handleBack} variant="ghost" className="mb-6">
           <ArrowLeft className="mr-2 h-4 w-4" />
           Back to Dashboard
         </Button>
@@ -181,7 +192,7 @@ export default function BuildingPage() {
                       key={room.id}
                       room={room}
                       buildingName={building.name}
-                      onViewRoom={(roomId) => router.push(`/building/${buildingId}/room/${roomId}`)}
+                      onViewRoom={handleViewRoom}
                     />
                   ))}
                 </div>

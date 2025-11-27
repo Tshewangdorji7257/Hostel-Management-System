@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useCallback } from "react"
 import { Button } from "@/components/ui/button"
 import { useHostelData } from "@/hooks/use-hostel-data"
 import { useAuth } from "@/hooks/use-auth"
@@ -10,8 +10,8 @@ import { BookingConfirmation } from "../booking/booking-confirmation"
 import { cn } from "@/lib/utils"
 
 interface BedGridProps {
-  room: Room
-  building: Building
+  readonly room: Room
+  readonly building: Building
 }
 
 export function BedGrid({ room, building }: BedGridProps) {
@@ -22,39 +22,24 @@ export function BedGrid({ room, building }: BedGridProps) {
   const { bookBed } = useHostelData()
   const { user } = useAuth()
 
-  const handleBedClick = (bed: Bed) => {
+  const handleBedClick = useCallback((bed: Bed) => {
     if (bed.isOccupied) return
     setSelectedBed(bed)
     setShowBookingModal(true)
-  }
+  }, [])
 
-  const handleBooking = async () => {
+  const handleBooking = useCallback(async () => {
     if (!selectedBed || !user) return { success: false, error: "Invalid booking data" }
 
-    const result = bookBed(building.id, room.id, selectedBed.id)
-    if (result.success) {
-      // Create booking object for confirmation
-      const booking: Booking = {
-        id: `booking-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
-        userId: user.id,
-        userName: user.name,
-        buildingId: building.id,
-        buildingName: building.name,
-        roomId: room.id,
-        roomNumber: room.number,
-        bedId: selectedBed.id,
-        bedNumber: selectedBed.number,
-        bookingDate: new Date().toISOString(),
-        status: "active",
-      }
-
-      setConfirmedBooking(booking)
+    const result = await bookBed(building.id, room.id, selectedBed.id)
+    if (result.success && result.booking) {
+      setConfirmedBooking(result.booking)
       setShowBookingModal(false)
       setSelectedBed(null)
       setShowConfirmation(true)
     }
     return result
-  }
+  }, [selectedBed, user, bookBed, building.id, room.id])
 
   const getBedStatus = (bed: Bed) => {
     if (!bed.isOccupied) return "available"
